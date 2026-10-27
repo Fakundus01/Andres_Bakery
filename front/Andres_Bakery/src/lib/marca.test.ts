@@ -49,10 +49,25 @@ const htmls = import.meta.glob("../../*.html", { query: "?raw", import: "default
 
 const ESTE_ARCHIVO = "marca.test.ts";
 const fuentes: Array<[string, string]> = [...Object.entries(ts), ...Object.entries(tsx), ...Object.entries(htmls)]
-  .map(([ruta, fuente]): [string, string] => [ruta.replace(/^(\.\.\/)+/, ""), fuente])
+  .map(([ruta, fuente]): [string, string] => [ruta.replace(/^(\.\.?\/)+/, ""), fuente])
   .filter(([ruta]) => !ruta.endsWith(ESTE_ARCHIVO));
 
 const conLaCadena = (cadena: string) => fuentes.filter(([, fuente]) => fuente.includes(cadena)).map(([ruta]) => ruta);
+
+/** Un archivo concreto por cada glob. El piso de 30 de abajo NO alcanza:
+ *  `src` tiene 67 `.ts` y 79 `.tsx`, así que los `.ts` solos lo pasan de
+ *  sobra y una letra en el glob de `.tsx` sacaba `SiteHeader.tsx` y
+ *  `SiteFooter.tsx` del barrido con las 267 en verde — el A2 del review de
+ *  D24/D36, roto a propósito y visto en rojo antes de escribir esto. Es la
+ *  red que el barrido del back ya tenía bien puesta: nombra `config.py`,
+ *  que sí viene del `rglob` que importa.
+ *
+ *  Las rutas son relativas a ESTA carpeta, no a `src`: Vite da
+ *  `./marca.ts` para un vecino y `../layout/SiteHeader.tsx` para los de
+ *  arriba. Por eso la normalización de arriba saca `./` además de `../`:
+ *  sin eso, un assert escrito como `lib/marca.ts` se cae aunque el glob
+ *  esté sano, que es exactamente lo que pasó al escribir este guard. */
+const barre = (ruta: string) => fuentes.some(([r]) => r.endsWith(ruta));
 
 const indexHtml = () => {
   const encontrado = fuentes.find(([ruta]) => ruta.endsWith("index.html"));
@@ -63,11 +78,14 @@ const indexHtml = () => {
 };
 
 describe("la grafía de la marca (D24)", () => {
-  it("el barrido mira archivos de verdad", () => {
+  it("el barrido mira archivos de verdad: uno concreto por cada glob", () => {
     // Sin esto, un glob roto dejaría los tres barridos abajo verdes probando
     // nada: es la misma red que puso `capasFijas.test.ts`.
     expect(fuentes.length).toBeGreaterThan(30);
-    expect(fuentes.some(([ruta]) => ruta.endsWith("index.html"))).toBe(true);
+    expect(barre("marca.ts")).toBe(true);
+    expect(barre("layout/SiteHeader.tsx")).toBe(true);
+    expect(barre("layout/SiteFooter.tsx")).toBe(true);
+    expect(barre("index.html")).toBe(true);
   });
 
   it("`MARCA` es la grafía decidida, con apóstrofo recto y en caja normal", async () => {

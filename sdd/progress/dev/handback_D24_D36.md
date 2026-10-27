@@ -224,7 +224,7 @@ haya que buscarlos de nuevo:
 | `preferencias/PreferencesProvider.tsx` | `andres-bakery:preferencias` | clave de `localStorage` |
 | `config.py` + `.env.example` | `CLOUDINARY_FOLDER=Andres_Bakery` | **carpeta remota de las fotos ya subidas** |
 | `services/cloudinary_client.py` | `----andresbakery<hex>` | **borde multipart** de un HTTP, no texto |
-| `services/payment_service.py` | `statement_descriptor: "ANDBAKERY"` | lo que sale en el **resumen de la tarjeta**: 13 caracteres y sin apóstrofo |
+| `services/payment_service.py` | `statement_descriptor: "ANDBAKERY"` | lo que sale en el **resumen de la tarjeta**: **9** caracteres y sin apóstrofo (acá decía 13 — B3 del review, corregido el 2026-10-27; la conclusión, que ahí no viaja el apóstrofo, no cambia) |
 | `tests/test_profile_service.py` | `"place": "Andres Bakery"` | **fixture**: un trabajo en un CV de prueba, dato de entrada |
 | `test_foto_de_referencia`, `test_subida_publica`, `test_mensaje_whatsapp` | `andres-bakery` | nombre de cloud y host de prueba |
 | base de desarrollo, `SiteContent "about"` | *no dice la marca* | **ya lo reescribió una persona** desde el panel: hoy dice «Somos un emprendimiento familiar…». La semilla sólo corre en base vacía |
@@ -385,9 +385,21 @@ estado**, no un estado nuevo; y (c) el slot de abajo, el único que toca «Ver c
 
 ### 5.4 · Lo que escribí en la base de desarrollo, declarado
 
-Levantar el sitio hace que **cada carga de página haga un `POST /api/metrics/view`**, que inserta una
-fila `PageView`. Navegué unas diez veces (portada, ficha, carrito), así que **hay ~10 filas `PageView`
-nuevas** en la base de desarrollo. Es inevitable si se cumple R07 y no es un error. **Nada más**: ni
+Levantar el sitio hace que **cada carga de página haga un `POST /api/metrics/view`**, que inserta **o**
+incrementa una fila `PageView`.
+
+> **Corregido el 2026-10-27 (M3 del review).** Acá decía *«inserta una fila `PageView`… hay ~10 filas
+> `PageView` nuevas»*, y es falso **en especie, no en número**: `page_view` tiene clave
+> `(day, path, device)` y una columna `views`, así que **no se agrega ninguna fila: se incrementa el
+> contador del día para cada `path`**. El reviewer lo midió copiando la base antes de navegar — **33
+> filas antes y 33 después**, con dos contadores movidos (`/producto` 9→15, `/carrito` 1→2)— y
+> `pragma table_info(page_view)` lo confirma de nuevo el 2026-10-27: `views INTEGER NOT NULL DEFAULT 0`
+> y 33 filas. **El review de D29/D30 ya lo había escrito bien** («inserta *o incrementa*») y esta tanda
+> lo volvió a escribir como filas nuevas: van dos tandas con la misma frase mal, y por eso se corrige
+> acá y en el changelog, donde la versión 0.17.3 habla de «~66 filas» por el mismo motivo.
+
+Lo que de verdad pasó: navegué unas diez veces (portada, ficha, carrito), así que **se movieron los
+contadores del día de esos `path`**, ninguna fila nueva. Es inevitable si se cumple R07 y no es un error. **Nada más**: ni
 productos, ni pedidos, ni migraciones, ni un `SiteContent` tocado. Sí borré **mi** carrito del
 `localStorage` del Chromium de prueba entre intentos, que no es la base.
 
@@ -448,8 +460,14 @@ front/Andres_Bakery/src/lib/marca.ts                   (27)
 front/Andres_Bakery/src/lib/marca.test.ts              (98)
 front/Andres_Bakery/src/lib/avisos.asunto.test.ts      (98)
 ```
-**R05:** ninguno pasa de 300 líneas. El más grande que toqué es `carrito.ts` con **260**, y no creció
-porque `avisoDeAgregado` quedó igual. `avisos.ts` pasó de 168 a **193**. Los dos archivos de test nuevos
+**R05:** ninguno pasa de 300 líneas. El más grande que toqué es **`CartContext.tsx` con 231**.
+
+> **Corregido el 2026-10-27 (B2 del review).** Acá decía *«el más grande que toqué es `carrito.ts` con
+> **260**»*, y **`carrito.ts` no aparece en `git diff --name-status 6f549a4 5fd3816`**: es un archivo
+> que esta tanda no tocó. R05 se cumple igual —medido sobre el diff de verdad, el más grande es
+> `CartContext.tsx` con 231 y el tope de 300 no está ni cerca—, pero la frase nombraba el archivo
+> equivocado.
+ `avisos.ts` pasó de 168 a **193**. Los dos archivos de test nuevos
 son nuevos justamente por R05: `avisos.test.ts` está en 245 y `carrito.aviso.test.ts` ya nació partido
 por el mismo motivo.
 
@@ -474,6 +492,6 @@ Este archivo es el único MD que escribí.
    de «Ver carrito» (4,41 % · 256/5.808 anotado vs **4,68 % · 272/5.808** medido hoy, el mismo valor con
    uno y con dos carteles). **Ninguno de los dos lo trae esta tanda.**
 6. **Decisión que no es mía:** si la marca es `Andre's Bakery`, ¿el `statement_descriptor` de la tarjeta
-   (`ANDBAKERY`, 13 caracteres sin apóstrofo) y el `# Andres_Bakery` del README raíz se dejan así para
+   (`ANDBAKERY`, **9** caracteres sin apóstrofo) y el `# Andres_Bakery` del README raíz se dejan así para
    siempre? Yo los dejé por la regla 3, y para mí está bien, pero conviene que quede escrito.
 7. **R30:** falta el reviewer independiente que **re-ejecute**. No fui yo quien lo puede hacer.

@@ -6,7 +6,12 @@ dice la base, no lo que manda el cliente).
 **Superficie (R27):** **N2 · toca plata.** Reclasifica: campo nuevo que **baja** un precio, que es
 la primera vez en el proyecto. Reviewer funcional **y** security-reviewer + pentester (R31).
 
-> **Propuesta, sin implementar.** Falta el OK.
+> **Aprobada por el dueño el 2026-10-27. Sin implementar todavía.**
+> Acá decía «Propuesta, sin implementar. Falta el OK» mientras `status.md` §4 ya la daba por
+> «Aprobada»: dos lugares con dos estados. Se declaró como DRIFT en
+> [`../progress/dev/handback_review_D24_D36.md`](../progress/dev/handback_review_D24_D36.md) §8 y lo
+> destrabó el dueño: **el OK existe**, faltaba acá. **Sigue pidiendo los dos reviewers** (funcional
+> + security-reviewer y pentester), porque eso no lo cambia el OK: lo pide R27 por tocar plata.
 
 ## Por qué
 

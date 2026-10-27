@@ -7,7 +7,11 @@ en la foto), ADR-035 (el panel edita en pop-up).
 (etiquetar varios productos de una). La vista de ofertas y el filtro son **lectura pública** sobre
 datos que ya son públicos.
 
-> **Propuesta, sin implementar.** Falta el OK.
+> **Aprobada por el dueño el 2026-10-27. Sin implementar todavía, y depende de T21-F62.**
+> Acá decía «Propuesta, sin implementar. Falta el OK» mientras `status.md` §4 ya la daba por
+> «Aprobada»: dos lugares con dos estados. Se declaró como DRIFT en
+> [`../progress/dev/handback_review_D24_D36.md`](../progress/dev/handback_review_D24_D36.md) §8 y lo
+> destrabó el dueño: **el OK existe**, faltaba acá.
 
 ## Por qué
 

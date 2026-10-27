@@ -4,14 +4,114 @@ Semver `MAJOR.MINOR.PATCH` (R13). No se borra nada: lo viejo queda.
 
 ---
 
+## [0.17.5] · 2026-10-27 · El guard que nunca había visto rojo, y el «0 avisos» que no era 0
+
+**Una línea de test de producción cambiada, cero líneas de producción.** Esta versión cierra los seis
+pedidos del review independiente de D24/D36 (`review_D24_D36.md`, `CHANGES_REQUESTED`), que fue
+explícito en que **de producción no pedía nada**: D24 y D36 andan y se re-ejecutaron enteros. Lo que
+estaba mal era **un guard** y **el registro alrededor de él**.
+
+**Lo único que cambió de código, y es el hallazgo que valía la tanda (A2):** el guard del barrido de
+fuentes —el `it` que existe justamente para que el barrido no dé un verde vacío— **no guardaba la
+mitad por la que se lo elogiaba**. Pedía 30 archivos y nombraba sólo `index.html`, pero `src` tiene
+**67 `.ts` y 79 `.tsx`**: los `.ts` solos pasaban el piso de sobra, así que **una letra en el glob de
+`.tsx` sacaba `SiteHeader.tsx` y `SiteFooter.tsx` del barrido en silencio** y los mutantes M8/M9 —la
+«noticia buena» del handback— dejaban de morir **sin que nada se pusiera rojo**. Medido acá, no
+deducido: con el guard viejo y el glob roto, **267/267 en verde, `EXIT=0`**.
+
+Ahora nombra **un archivo concreto por cada uno de los tres globs** (`marca.ts`,
+`layout/SiteHeader.tsx`, `layout/SiteFooter.tsx`, `index.html`), que es lo que el barrido del back ya
+hacía bien con `config.py`. **Y se rompieron los tres globs de a uno para verlo caer** (R29), cada
+uno en su propio assert: `.ts` → cae en `marca.test.ts:85`, `.tsx` → `:86`, `.html` → `:88` (y de
+yapa arrastra el test del `<title>`). Los tres con `EXIT=1`.
+
+**Lo que encontró el rojo, y no estaba en el review:** el primer assert que se escribió fue
+`barre("lib/marca.ts")` y **se cayó con el glob sano**. La causa es que Vite normaliza las claves de
+`import.meta.glob` al camino más corto —`./marca.ts` para un vecino, `../layout/SiteHeader.tsx` para
+los de arriba— y la normalización del barrido sacaba `../` pero **no** `./`. Se arregló ahí mismo
+(`/^(\.\.?\/)+/`), y es la mejor defensa del propio R29 que dio esta casa en varias tandas: **el
+guard nuevo encontró un error en su primera línea de uso, en el único momento en que se lo rompió a
+propósito.** Un check que nunca vio rojo no prueba nada — y éste, la primera vez que lo vio, probó
+que estaba mal escrito.
+
+**La contradicción de `pip-audit`, resuelta corriéndolo.** Estaba en tres lugares con tres estados
+distintos: `status.md` §1 decía «**0 avisos** en los dos lados», la fila D10 decía «sigue
+pendiente», y `security.md` decía «sin auditar». **La que tenía razón era la más pesimista.**
+Corrido el 2026-10-27:
+
+- **`pip-audit` → `EXIT=1`, 2 avisos en 1 paquete:** `certifi 2026.1.4`, **PYSEC-2026-4320**,
+  arreglado en `2026.10.18`. No es un aviso de rutina: la raíz `emSign ECC Root CA - G3` sigue en el
+  bundle de CA y **ocho intermedias de eMudhra que encadenan a ella tienen la clave privada
+  comprometida**, así que quien tenga una puede emitir un certificado válido para cualquier host y,
+  estando en el camino, leer o modificar el TLS de todo lo que confíe en ese bundle (`requests`,
+  `urllib3`, `pip`). Mira directo al deploy, que es lo único que hace TLS de verdad desde el back.
+- **`npm audit` → `EXIT=1`, 17 avisos** (1 bajo, 3 medios, **13 altos**).
+
+O sea que **«0 avisos en los dos lados» era falso de los dos lados**. Y el motivo es instructivo: el
+0 **era cierto el día que se midió** (2026-10-17) y la fila **no llevaba fecha**, así que envejeció
+sin avisar. Ahora la lleva. **Auditar ya está hecho; actualizar es R19 y pide OK** — no se tocó una
+sola dependencia en esta tanda.
+
+**Las cinco frases del registro corregidas**, cada una con el número re-medido acá:
+
+- **A1 · «El barrido mata los mutantes de `SiteHeader` y `SiteFooter`… alcanza» era demasiado
+  ancho.** Cierra **una** clase: *que nadie vuelva a escribir a mano la grafía vieja exacta*. **N3,
+  N4 y N5 pasan en verde** (borrar la marca del header, del footer, o escribirla `Andrea's Bakery`),
+  y **no toca** el mutante del `CartContext` (N6). Corregido en la fila D37 y arriba, en 0.17.4.
+- **M1 · son 19 archivos con U+2019, no 17.** Los 17 del `.venv` eran correctos; faltaban los **dos
+  que esta tanda creó** (`marca.test.ts` y `test_marca.py`). Y lo que importa: **los dos barridos se
+  excluyen a sí mismos**, así que el invariante «cero U+2019 en código propio» dejó de ser cierto el
+  día que se escribió y **nada lo nota**.
+- **M2 · son 26 archivos con `uppercase` en la base, no 20** (`git grep -l "uppercase" 6f549a4`).
+  Hoy 28 contando los dos `lib/marca.*` que sólo la mencionan en un comentario, o 23 contando sólo
+  la clase dentro de un `className`: las convenciones dan distinto, así que ahora va con su `grep`.
+  **El argumento sale fortalecido**, no debilitado.
+- **M3 · `PageView` no agrega filas, incrementa un contador.** Clave `(day, path, device)` y columna
+  `views`: **33 filas antes y 33 después**. Corregido en el handback **y retroactivamente en
+  0.17.3**, que hablaba de «~66 filas» por el mismo motivo. **Van dos tandas con la misma frase
+  mal**, y el review anterior ya la había escrito bien («inserta *o incrementa*»).
+- **B1, B2 y B3 · tres números chicos.** El hash del bundle de `status.md` §1 era de T24
+  (`index-DFNjbxcP.js`) con el tamaño de hoy; el build da **`index-DFE5XA2U.js` 428,17 kB**, y es el
+  mismo renglón que el review anterior ya había corregido **por el tamaño** — corregir media celda
+  deja la otra media mintiendo. `carrito.ts` **no está en el diff** de la tanda (el más grande es
+  `CartContext.tsx`, 231, y R05 se cumple igual). Y `ANDBAKERY` tiene **9** caracteres, no 13.
+
+**Dos deudas que estaban cerradas en la práctica y el registro daba por abiertas:**
+
+- **D39** (el barrio con y sin acento) **ya estaba cerrada**: medido **sin abrir el `.env`** —sólo si
+  la clave está, nunca su valor—, `PICKUP_ADDRESS` **no está** en el entorno, así que `config.py:66`
+  cae al default del código y queda **una sola forma, la que tiene acento**. De yapa, la consola de
+  Windows devolvió ese valor con los dos acentos hechos `?` teniendo el archivo correcto en disco,
+  que es **exactamente** el fenómeno con el que D24 justifica el apóstrofo recto.
+- **D10** (auditar las dependencias), cerrada por lo de arriba. Y la cola de §4 **todavía listaba
+  D24 como pendiente**, tachada y resuelta en su propia fila desde el 2026-10-25.
+
+**Y una contradicción destrabada por el dueño en el mismo ciclo:** las tarjetas de **T21-F62** y
+**T22-F63** decían «Propuesta, sin implementar. Falta el OK» mientras `status.md` §4 ya las daba por
+«Aprobada» — dos lugares, dos estados, y ninguna anotación de cuándo se había dado ese OK. Se
+declaró como DRIFT sin tocar ningún lado, porque **no es una decisión de agente**, y el dueño
+confirmó que **el OK existe**: quedó registrado con su fecha en las dos tarjetas. **Lo que el OK no
+cambia:** T21 toca plata, así que sigue pidiendo migración `0010` y **security-reviewer + pentester
+además del funcional** (R27, N2).
+
+**Evidencia, con el exit medido sin tubería:** back **376 OK · `EXIT_BACK=0`**; front **267 en 22
+archivos · `EXIT_FRONT=0`**; lint **`EXIT_LINT=0`**, sin salida; build **`EXIT_BUILD=0`** con
+`index-DFE5XA2U.js 428,17 kB` y el CSS en el mismo hash `index-DywBBMqZ.css 36,28 kB`. Los tests no
+se mueven de 267 a propósito: **el guard no agrega un `it`, le agrega asserts al que ya existía.**
+`marca.test.ts` restaurado por `sha256` después de cada una de las cuatro mutaciones
+(`d7bccb8c…d8d50`), y la base de desarrollo **no se tocó**: `091ef8ba…36ef6f` igual que antes, sin
+levantar un servidor.
+
+---
+
 ## [0.17.4] · 2026-10-25 · El sitio dice lo que dice el logo, y el aviso ya distingue dos rellenos
 
 **D24 — la marca.** El humano decidió seguir el nombre del logo: la grafía es **`Andre's Bakery`**,
 apóstrofo **recto** y caja normal. Las tres decisiones están **medidas**, no elegidas a ojo: recto
-porque en el código propio **no hay un solo apóstrofo tipográfico** y porque es el que sale del
+porque en el código propio **no hay un solo apóstrofo tipográfico fuera de las dos constantes `TIPOGRAFICO` de los tests, que existen para poder buscarlo** (son **19** los archivos que lo tienen: 17 del `.venv` más `marca.test.ts` y `test_marca.py`, los dos que creó esta tanda — acá decía que los 17 eran todos del `.venv`; M1 del review, corregido el 2026-10-27) y porque es el que sale del
 teclado cuando Andrea edita desde el panel — y porque **se lo vio sobrevivir a una consola donde
 los acentos sí se perdieron**; caja normal porque esta casa ya separa grafía de estilo, y
-«Dónde encontrarnos» está escrito en minúsculas y lo grita el CSS en 20 archivos.
+«Dónde encontrarnos» está escrito en minúsculas y lo grita el CSS en **26** archivos de la base de la tanda — acá decía 20 (M2 del review, re-medido el 2026-10-27 con `git grep -l "uppercase" 6f549a4 -- front/Andres_Bakery/src`): el argumento sale **fortalecido**, el número estaba mal.
 
 **La deuda nombraba cuatro lugares y había trece**, en ocho archivos — entre ellos dos que nadie
 había mirado: **dos asuntos de mail y su cuerpo**, y **la descripción del envío que viaja a Mercado
@@ -34,10 +134,17 @@ del diff del árbol volvió idéntico tres veces.
 
 **Lo que esta tanda aporta a D37, y es lo mejor que trae:** el mutante que sobrevive **es D37 tal
 cual** — sacarle a `CartContext` el asunto **deshace D36 con 267/267 en verde**. Van tres deudas
-seguidas (D29, D30, D36) que se pueden deshacer sin que un test se entere. **Pero apareció la
-salida barata:** el barrido de fuentes de D24 **mata los mutantes de `SiteHeader` y `SiteFooter` sin
-`jsdom` y sin tocar ADR-023**. No cubre comportamiento; cubre que el texto esté donde tiene que
-estar, y para eso alcanza.
+seguidas (D29, D30, D36) que se pueden deshacer sin que un test se entere. **Y acá se escribió que había aparecido «la salida barata»: que el barrido de
+fuentes de D24 mataba los mutantes de `SiteHeader` y `SiteFooter` sin `jsdom` y sin tocar ADR-023.**
+**El reviewer lo midió y la frase era demasiado ancha** (A1, corregida el 2026-10-27). El barrido cierra
+**una** clase y conviene decirla con precisión: *que nadie vuelva a escribir a mano la grafía vieja
+exacta*. Tres mutantes de esos mismos dos archivos dejan las **267 en verde** — **N3** (`SiteHeader`
+deja de dibujar la marca), **N4** (lo mismo en `SiteFooter`) y **N5** (`SiteHeader` dice
+`Andrea's Bakery`, una tercera grafía) —, así que **se puede borrar la marca del header y del footer, y
+escribirla mal con cualquier grafía que no sea la vieja, sin que un test se entere**. Y el barrido **no
+toca** el mutante del `CartContext` (N6, 267/267 verde), que es justo el caso que esta tanda agregó a
+D37. «Presencia de algo en un archivo de React» es exactamente lo que el barrido **no** cubre: cubre
+**ausencia de una cadena concreta**.
 
 **Dos números de `status.md` que la medición contradice y que no los trae esta tanda** — se anotan
 en vez de elegir el que convenga:
@@ -92,7 +199,7 @@ que no hay dos estados que medir — hay uno.
   dato sensible (ADR-019: sin cookie y sin IP) y no afecta a D29/D30, pero la frase es falsa como
   está escrita, y **la consigna «no escribas en la base de desarrollo» no se puede cumplir** mientras
   se cargue el sitio en un navegador. Lo honesto es «sin escrituras **de dominio**: ni productos, ni
-  pedidos, ni migraciones». El reviewer declaró sus propias ~66 filas en vez de repetir la frase.
+  pedidos, ni migraciones». El reviewer declaró sus propias ~66 filas en vez de repetir la frase. **Y «filas» también sobra acá** (M3 del review de D24/D36, corregido el 2026-10-27): `page_view` tiene clave `(day, path, device)` y una columna `views`, así que **no se agregan filas, se incrementa el contador del día** — la tabla quedó en 33 filas antes y después. Van dos tandas escribiendo la misma frase mal; la forma correcta es la que este mismo renglón ya tenía a mano: «inserta **o incrementa**».
 - **«El único productor de errores es el panel de admin» es falso: hoy no hay ninguno** (MEDIA) →
   **D38**. Los dos únicos llamadores de `useAvisos` llaman los dos a `exito`. La rama del aviso de
   error —y con ella C3, `seVaSolo`, el `role="alert"` y el mutante M7— cuida un camino que **ningún

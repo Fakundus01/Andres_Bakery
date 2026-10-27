@@ -1,75 +1,108 @@
 # current.md · rama `dev`
 
-**Última actualización:** 2026-10-24 · **Versión de la hoja:** 0.17.1 · **Último commit:** `7271583`
+**Última actualización:** 2026-10-27 · **Último commit:** `fc6b25c` · **Versión commiteada:** 0.17.4
+· **En el árbol, sin commitear:** 0.17.5, esperando el OK de Facundo (R01)
 
-## En vuelo
+> **Este archivo estaba cinco commits atrás** y es el que R30 manda leer para retomar tras un corte.
+> Decía 0.17.1 / `7271583` con T24 «esperando reviewer», y desde entonces pasaron: el reviewer de
+> T24 (`d9fd66b`), D29/D30 (`02a1872`), su review (`6f549a4`), D24/D36 (`5fd3816`), B9 (`2fd3658`) y
+> el review de D24/D36 (`fc6b25c`). **Es la tercera vez que este archivo miente justo cuando más se
+> lo necesita**, y las tres por el mismo motivo: se escribe antes de commitear, o no se escribe. La
+> regla que ya está escrita dos veces acá abajo es la correcta — **se actualiza DESPUÉS del
+> commit** —; lo que faltaba era cumplirla.
 
-**T24 · El botón «Ver carrito» estaba muerto en celular** — implementado, verde en los cuatro
-comandos, medido en el navegador, **esperando reviewer independiente** (R30: lo implementó un
-agente y no puede verificarse a sí mismo). Todo el detalle en
-[`handback_T24.md`](handback_T24.md).
+## Dónde está todo, hoy
 
-### Qué pasó, en una línea
+| | Estado |
+|---|---|
+| Último commit | `fc6b25c` · el review independiente de D24/D36 |
+| Versión en el changelog | **0.17.4** commiteada · **0.17.5** escrita y sin commitear |
+| Tarjetas cerradas y revisadas | T24, D29/D30, D24/D36, B9 — las cuatro con su `handback_` y su `review_` |
+| Lo que espera OK | el cierre de los seis pedidos del review de D24/D36 (esta tanda) |
+| Próxima de la cola | **T21-F62 · El descuento vive en la etiqueta** — toca plata (N2), migración `0010`, y por R27 pide security-reviewer además del funcional |
 
-El botón del carrito de la barra inferior **no recibía ni uno de sus 675 puntos** a 320, 360 y
-390 px: lo tapaba entero el contenedor fijo del panel de Ayuda. El 5,3 % que veníamos persiguiendo
-desde T23 **se lo robaba a un botón que ya estaba muerto** — de haber arreglado sólo eso, la
-medición habría dicho «0 % robado» sobre un botón que no funcionaba.
+## En vuelo: el cierre del review de D24/D36 (0.17.5)
 
-| | Antes | Después |
-|---|---|---|
-| Puntos robados a 390 px, sin avisos | **675/675** | **0/660 = 0 %** |
-| El centro llega al botón | No, en 320/360/390/430 | **Sí, en los seis anchos** |
-| Clic real de mouse | el drawer no abría | abre |
+El review (`review_D24_D36.md`) dio **`CHANGES_REQUESTED` con seis pedidos** y fue explícito en que
+**de producción no pedía nada**. Los seis están cerrados en el árbol, sin commitear. El detalle
+completo, con la salida literal de cada medición, está en
+[`handback_review_D24_D36.md`](handback_review_D24_D36.md); el resumen:
 
-El arreglo es `pointer-events-none` en el contenedor y `pointer-events-auto` en el panel —el mismo
-patrón que `RegionDeAvisos.tsx` ya usaba desde T23—, razonado en **ADR-039**. Se eligió sobre
-reubicar porque **reubicar arregla una instancia y no la clase**: el próximo clickeable que cayera
-en esos 340×44 px volvía a morir en silencio.
+**Lo único que cambió de código es una línea de test, y era un agujero de verdad (A2).** El guard
+del barrido de fuentes de la marca pedía 30 archivos y nombraba sólo `index.html`. Pero `src` tiene
+**67 `.ts` y 79 `.tsx`**: los `.ts` solos pasaban el piso, así que **una letra en el glob de `.tsx`
+sacaba `SiteHeader.tsx` y `SiteFooter.tsx` del barrido en silencio** y los dos mutantes que el
+registro presentaba como la noticia buena de la tanda dejaban de morir sin que nada se pusiera rojo.
+Medido acá: guard viejo + glob roto = **267/267 en verde, `EXIT=0`**.
 
-### Lo que lo cuida
+Ahora nombra un archivo concreto **por cada uno de los tres globs**, como el barrido del back ya
+hacía con `config.py`, y **los tres se rompieron de a uno y se vieron caer** (R29), cada uno en su
+propio assert: `.ts` → `marca.test.ts:85`, `.tsx` → `:86`, `.html` → `:88`.
 
-`src/lib/capasFijas.ts` + su test no son un test de este botón: son un **guard que recorre todos
-los `.tsx`** y marca cualquier contenedor `fixed` sin `pointer-events-none`. Dos rojos vistos y
-pegados, no deducidos. Declarado: prueba la **declaración**, no la geometría.
+> **Y el rojo encontró algo que el review no tenía.** El primer assert que se escribió fue
+> `barre("lib/marca.ts")` y **se cayó con el glob sano**: Vite normaliza las claves de
+> `import.meta.glob` al camino más corto —`./marca.ts` para un vecino, `../layout/SiteHeader.tsx`
+> para los de arriba— y la normalización del barrido sacaba `../` pero **no** `./`. Corregido en el
+> momento. Es la mejor defensa de R29 que dio esta casa: **el guard nuevo encontró un error en su
+> primera línea de uso, en el único momento en que se lo rompió a propósito.**
 
-### Estado del árbol
+**La contradicción de `pip-audit`, resuelta corriéndolo** — estaba en tres lugares con tres estados
+distintos («0 avisos», «sigue pendiente», «sin auditar») y **tenía razón la más pesimista**:
+`pip-audit` da **2 avisos** (`certifi 2026.1.4`, PYSEC-2026-4320, un bundle de CA con una raíz cuyas
+intermedias tienen la clave comprometida) y `npm audit` da **17** (13 altos). El «0 avisos» **era
+cierto el día que se midió** y la fila **no llevaba fecha**: envejeció sin avisar. **Auditar quedó
+hecho; actualizar es R19 y pide OK.**
 
-**Commiteado** como `0758e55` el 2026-10-24, con OK del dueño, y revisado después por un reviewer
-independiente (`review_T24.md`): `CHANGES_REQUESTED`, 3 ALTA y 2 MEDIA, **ninguna pidiendo tocar
-código**. Las cinco están corregidas en los MDs. La base de desarrollo quedó **fila por fila como
-estaba** —verificado con un diff de las 19 tablas, dos veces— y los servidores apagados.
+**Cinco frases del registro corregidas** con el número re-medido: A1 (lo que el barrido cierra de
+verdad es *una* clase, y N3/N4/N5 pasan en verde), M1 (**19** archivos con U+2019, no 17), M2 (**26**
+con `uppercase`, no 20), M3 (`PageView` **no agrega filas**, incrementa un contador — corregido
+también retroactivamente en 0.17.3) y B1/B2/B3 (el hash del bundle es `index-DFE5XA2U.js`,
+`carrito.ts` no está en el diff, `ANDBAKERY` tiene 9 caracteres).
 
-> **ALTA 3 del review, y es la más instructiva de las tres:** la versión anterior de este archivo
-> **se commiteó diciendo «Nada commiteado» y apuntando al commit anterior**, citando además un
-> «DRIFT 3» que la propia corrección ya había cerrado. Y pasó **en el mismo archivo donde, cuatro
-> párrafos más abajo, se acababa de escribir que `current.md` se actualiza al commitear "porque si
-> no, miente justo cuando más se lo necesita"**. Escribir la regla y romperla en el mismo
-> documento, el mismo día. La lección operativa es que **`current.md` se escribe después del
-> commit, no antes**: mientras se escriba antes, va a decir «nada commiteado» para siempre.
+**Dos deudas que ya estaban cerradas y el registro daba por abiertas:** **D39** (medido sin abrir el
+`.env`: `PICKUP_ADDRESS` no está, así que queda una sola grafía del barrio) y **D10** (auditar, que
+lo cerró lo de arriba). Y la cola de `status.md` **todavía listaba D24 como pendiente**, resuelta y
+tachada desde el 2026-10-25.
+
+### Gates, con el exit medido sin tubería
+
+| Comando | Resultado |
+|---|---|
+| Back (unittest, desde la raíz) | `Ran 376 tests` · `OK` · **`EXIT_BACK=0`** |
+| Front (Vitest) | `Test Files 22 passed (22)` · `Tests 267 passed (267)` · **`EXIT_FRONT=0`** |
+| Lint (eslint + los dos `tsc`) | sin salida · **`EXIT_LINT=0`** |
+| Build | `index-DFE5XA2U.js 428,17 kB` · `index-DywBBMqZ.css 36,28 kB` · **`EXIT_BUILD=0`** |
+
+Los tests **no se mueven de 267 a propósito**: el guard no agrega un `it`, le agrega asserts al que
+ya existía. `marca.test.ts` restaurado por `sha256` después de cada una de las cuatro mutaciones
+(`d7bccb8c…d8d50`). **La base de desarrollo no se tocó** —`091ef8ba…36ef6f`, igual que antes— porque
+esta tanda no necesitó levantar un servidor.
 
 ## Lo que sigue abierto
 
-- **El 5,3 % de la X**, ahora medido sobre un botón vivo: **36/660 = 5,45 %** con un aviso en
-  pantalla. Los 36 son la X; el residual sin avisos es **0 %**.
+- **T21-F62** es la próxima de la cola y **ya tiene el OK**. Venía con una contradicción —las
+  tarjetas de T21 y T22 decían «Propuesta, sin implementar. Falta el OK» y `status.md` §4 las daba
+  por «Aprobada»—, declarada como DRIFT 2 en el handback de esta tanda y **destrabada por el dueño el
+  2026-10-27**: el OK existe y faltaba en las tarjetas, donde ahora está con su fecha. **Lo que el OK
+  no cambia:** T21 toca plata, así que pide **migración `0010`** y **security-reviewer + pentester
+  además del funcional** (R27, N2).
+- **Actualizar las dependencias** (R19, con OK): 17 avisos en el front y `certifi` en el back. El de
+  `certifi` es el que mira al deploy.
+- **D37** sigue siendo el hueco de fondo: ningún test monta React, así que D29, D30 y D36 se pueden
+  deshacer en producción sin que un test se entere. Taparlo pide `jsdom` + Testing Library, o sea
+  **revisar ADR-023**, que es una decisión y no una tarea. Lo que esta tanda aportó es que **el
+  barrido de fuentes no es la salida barata** que se había escrito: cubre una sola clase.
+- **D31 a D35**, **D38** y los dos BAJA de D32 (el `aria-label` de la X y el reordenamiento del
+  dedup).
+- **El 5,3 % de la X**, medido sobre un botón vivo: **36/660 = 5,45 %** con un aviso en pantalla; el
+  residual sin avisos es **0 %**. Y una precisión del review de D24/D36 que conviene no perder
+  (B5): todo el registro de geometría de este repo está hecho con `elementFromPoint`, que mide **si
+  el clic llega**, no **si se ve a dónde apuntar** — el cartel de abajo tapa «Ver carrito» entero
+  aunque el clic pase. Un «0 %» no significa «el botón está bien».
 
-  > **Corregido el 2026-10-24 (ALTA 2 del review de T24):** acá decía «51/675 = 7,6 %, de los que
-  > 36 son la X y 15 el borde del layout». Los 15 no son el borde: son **el artefacto de la grilla**: 15 puntos en **una sola columna**, en `x = rect.right`, que **no está sobre el botón** — `elementFromPoint(350,798)` da el botón y `(351,798)` da el panel de al lado. Los puntos reales sobre el botón son **660**. El
-  > residual post-arreglo es **0 %**, y el número de referencia para la próxima tarjeta es
-  > **5,45 %**, no 7,6 %. La frase equivocada se había propagado **correctamente a los cuatro
-  > lugares** donde vivía, que es el reverso exacto del defecto que venimos persiguiendo: el
-  > barrido funcionó y lo que se propagó estaba mal.
-- **D29 a D35** en `status.md`. D33 quedó corregida: afirmaba que el desborde «no se puede arreglar
-  desde la interfaz», y sí se puede — lo imposible es cambiar el precio dejando el nombre largo.
-- **T21-F62 · El descuento vive en la etiqueta** es la próxima de la cola. **Toca plata (N2)**, así
-  que por R27 pide **security-reviewer además del funcional**.
+## La regla de este archivo
 
-## Deuda de método, declarada
-
-Este archivo estaba en **T20-F61 / 0.16.0** y decía que el último commit era `4146ea3`. Es
-justamente el archivo que R30 manda leer para retomar tras un corte, y estaba mandando a un estado
-viejo: T20 ya está commiteado y su registro completo vive en
-[`handback_T20.md`](handback_T20.md) y [`review_T20.md`](review_T20.md), que es donde corresponde.
-Lo señaló el DRIFT 3 del handback de T24. **La lección es que `current.md` se actualiza
-*después* de commitear, no antes y no al empezar lo siguiente** — si no, miente justo cuando más
-se lo necesita, que es exactamente lo que volvió a pasar en la corrección misma (ALTA 3).
+**`current.md` se escribe DESPUÉS de commitear.** Mientras se escriba antes, va a decir «nada
+commiteado» para siempre; y mientras no se escriba, va a apuntar a un commit viejo, que es lo que
+pasó esta vez. Cuando esta tanda se commitee, lo primero que hay que cambiar acá son las dos
+primeras líneas.
