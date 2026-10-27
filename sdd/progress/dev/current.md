@@ -1,7 +1,7 @@
 # current.md · rama `dev`
 
-**Última actualización:** 2026-10-27 · **Último commit:** `fc6b25c` · **Versión commiteada:** 0.17.4
-· **En el árbol, sin commitear:** 0.17.5, esperando el OK de Facundo (R01)
+**Última actualización:** 2026-10-27 · **Último commit:** `6fe90d3` · **Versión commiteada:** 0.17.5
+· **Árbol:** limpio, nada en vuelo
 
 > **Este archivo estaba cinco commits atrás** y es el que R30 manda leer para retomar tras un corte.
 > Decía 0.17.1 / `7271583` con T24 «esperando reviewer», y desde entonces pasaron: el reviewer de
@@ -15,16 +15,17 @@
 
 | | Estado |
 |---|---|
-| Último commit | `fc6b25c` · el review independiente de D24/D36 |
-| Versión en el changelog | **0.17.4** commiteada · **0.17.5** escrita y sin commitear |
+| Último commit | `6fe90d3` · el cierre de los seis pedidos del review de D24/D36 |
+| Versión en el changelog | **0.17.5** commiteada |
 | Tarjetas cerradas y revisadas | T24, D29/D30, D24/D36, B9 — las cuatro con su `handback_` y su `review_` |
-| Lo que espera OK | el cierre de los seis pedidos del review de D24/D36 (esta tanda) |
+| Lo que falta de R30 | **el cierre de 0.17.5 no lo verificó nadie independiente**: lo escribió quien lo implementó |
+| Lo que espera OK | nada: el OK de 0.17.5 y el de T21/T22 se dieron el 2026-10-27 |
 | Próxima de la cola | **T21-F62 · El descuento vive en la etiqueta** — toca plata (N2), migración `0010`, y por R27 pide security-reviewer además del funcional |
 
-## En vuelo: el cierre del review de D24/D36 (0.17.5)
+## Lo último cerrado: el cierre del review de D24/D36 (0.17.5, `6fe90d3`)
 
 El review (`review_D24_D36.md`) dio **`CHANGES_REQUESTED` con seis pedidos** y fue explícito en que
-**de producción no pedía nada**. Los seis están cerrados en el árbol, sin commitear. El detalle
+**de producción no pedía nada**. Los seis están cerrados y commiteados en `6fe90d3`. El detalle
 completo, con la salida literal de cada medición, está en
 [`handback_review_D24_D36.md`](handback_review_D24_D36.md); el resumen:
 
@@ -104,5 +105,15 @@ esta tanda no necesitó levantar un servidor.
 
 **`current.md` se escribe DESPUÉS de commitear.** Mientras se escriba antes, va a decir «nada
 commiteado» para siempre; y mientras no se escriba, va a apuntar a un commit viejo, que es lo que
-pasó esta vez. Cuando esta tanda se commitee, lo primero que hay que cambiar acá son las dos
-primeras líneas.
+pasó esta vez.
+
+**Y por primera vez se cumplió:** `6fe90d3` se commiteó y recién entonces se escribieron las dos
+primeras líneas de este archivo, con el hash de verdad en la mano. Sale un commit chico de más —
+éste— y es el precio correcto: la alternativa es escribir un hash que todavía no existe, que es
+exactamente cómo este archivo llegó a estar cinco commits atrás.
+
+**La convención, para que nadie lea mal el encabezado:** «Último commit» nombra el commit de
+*contenido*, no el que actualiza este archivo. El que lo actualiza es el siguiente y **por
+definición no puede nombrarse a sí mismo** — si se intentara, haría falta otro commit para
+nombrar a ése, y así para siempre. Así que este archivo va a estar siempre un commit detrás del
+HEAD, y ese commit es siempre el suyo. Lo que **no** puede volver a pasar es estar cinco atrás.
