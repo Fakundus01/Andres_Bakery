@@ -2,6 +2,8 @@
 
 **Versión:** 0.17.5 · **Última actualización:** 2026-10-27
 
+> **El estado vive en Azure Boards** (org Animux, Feature #554 «Andres-Bakery - General»): si este archivo y Azure dicen distinto sobre qué está hecho, **gana Azure**. Acá queda la salud medida y el porqué; el porqué largo, en el Cerebro (`andres-bakery`).
+
 ## 1 · Dónde estamos
 
 El repo tiene 4 meses de código y **estuvo 7 meses quieto** hasta el 2026-10-16, cuando se le aplicó el SDD por el flujo brownfield (R15). Desde entonces van ocho ciclos: T0–T3 el 16, **T10–T17 el 17**, T6/T6b el 18 y 19, y **T4-F19a + T18 el 19**.
