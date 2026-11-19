@@ -22,7 +22,7 @@ Estados al 2026-11-19. Esto **no se verifica desde git**: la fuente es `az board
 
 | Story | Qué | Estado |
 |---|---|---|
-| 555 · 561 | skills `/variaciones` y `/scaffolding` (en `~/.claude/skills/` y en `molde/skills/` del Cerebro) | **Closed** (con la cuenta de Facundo, 2026-11-19 entre las 19:03 y las 19:16; no desde esta sesión) |
+| 555 · 561 | skills `/variaciones` y `/scaffolding` (en `~/.claude/skills/` y en `molde/skills/` del Cerebro) | **Closed** (con la cuenta de Facundo, 2026-11-19 a las 19:16 hora argentina, las tres en 31 s; no desde esta sesión) |
 | 567 | repos en Azure | **Closed** (ídem) |
 | 574 | variaciones de la landing: Facundo eligió la A | Closed |
 | 577 | landing implementada, PR #44 | Resolved |
