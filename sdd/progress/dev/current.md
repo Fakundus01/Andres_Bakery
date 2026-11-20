@@ -1,36 +1,47 @@
-# current.md · rama `dev` (y `584` en vuelo)
+# current.md · rama `dev`
 
-**Última actualización:** 2026-11-19 · **Último commit de contenido:** `98b485b` (rama `584`) · **Versión en el changelog:** 0.17.5
+**Última actualización:** 2026-11-19, cierre del loop · **Último commit de contenido:** `341cf1b` (`dev`, en Azure) · **Versión en el changelog:** 0.17.5
 
 > **El estado lo manda Azure Boards** (org Animux, Feature #554 «Andres-Bakery - General»). Este archivo dice dónde quedó la máquina para retomar después de un corte; si contradice a Azure, gana Azure. El porqué largo vive en el Cerebro (`andres-bakery`).
 >
-> **La regla de este archivo sigue igual:** se escribe **después** de commitear y nombra el commit de contenido, no el suyo propio.
+> **La regla de este archivo:** se escribe **después** de commitear y nombra el commit de contenido, no el suyo propio.
 
 ## Dónde está todo, hoy
 
 | | Estado |
 |---|---|
-| Ramas | `dev` = `95a2acf`. `584` sale de `dev` con 4 commits de limpieza más los de este archivo (`git log dev..584`). `main` = `4c440cc` «Initial commit»: **nunca recibió `dev`** (66 commits de diferencia) |
-| Remotos | `origin` = GitHub (su `dev` va 4 commits atrás) · `azure` = Azure Repos `andres-bakery`, con `main` y `dev` iguales a los locales y 4 políticas sobre `main` |
-| Árbol | **no está limpio, a propósito**: `sdd/status.md` tiene la fila **D40** (de otra sesión, sin commitear) y `sdd/progress/dev/review_cierre_D24_D36.md` está sin trackear (CHANGES_REQUESTED del cierre de 0.17.5, que pide tres correcciones de registro) |
-| Lockfile del front | **descartado** (AB#584, V2): subía Babel 7.28 → 7.29 sin el OK de R19. Con `npm ci` el build da `index-BzzuoigN.js` **425,45 kB** · `index-DywBBMqZ.css` 36,28 kB (el CSS es el registrado; el JS no coincide con los 428,17 de `status.md` y no se investigó por qué) |
-| La landing | repo aparte, `andres-bakery-landing` (carpeta `Estudio_Trabajo/Andres_Bakery_Landing`), PR #44 abierto y esperando la prueba de Facundo |
+| Ramas | `dev` = `341cf1b`, con la 584 y la 590 fusionadas por PR (#49 y #50). `main` = `4c440cc` «Initial commit»: **nunca recibió `dev`**, y subirlo es una decisión pendiente de Facundo |
+| Remotos | `azure` (Azure Repos `andres-bakery`) tiene `dev` al día · `origin` (GitHub) va atrás en `dev` |
+| Árbol | **no está limpio, a propósito**: la fila **D40** en `sdd/status.md` (de otra sesión, sin commitear) y `sdd/progress/dev/review_cierre_D24_D36.md` sin trackear |
+| La landing | repo `andres-bakery-landing`, carpeta `Estudio_Trabajo/Andres_Bakery_Landing`: **fusionada en `main`** (PR #44) |
+| El loop del 2026-11-19 | contrato en `sdd/loops/cierre-2026-11-19.md`; **cortó en la task 603**, la elección de diseño, que es de Facundo (R41) |
 
-## Stories en Azure (Feature 554 y las de Cerebro hechas desde acá)
+## Stories en Azure
 
-Estados al 2026-11-19. Esto **no se verifica desde git**: la fuente es `az boards work-item show --organization https://dev.azure.com/Animux --id <id>`, y si no coincide, gana Azure.
+Estados al cierre del loop. La fuente es `az boards work-item show --organization https://dev.azure.com/Animux --id <id>`.
 
 | Story | Qué | Estado |
 |---|---|---|
-| 555 · 561 | skills `/variaciones` y `/scaffolding` (en `~/.claude/skills/` y en `molde/skills/` del Cerebro) | **Closed** (con la cuenta de Facundo, 2026-11-19 a las 19:16 hora argentina, las tres en 31 s; no desde esta sesión) |
-| 567 | repos en Azure | **Closed** (ídem) |
-| 574 | variaciones de la landing: Facundo eligió la A | Closed |
-| 577 | landing implementada, PR #44 | Resolved |
-| **584** | **limpieza de la estructura de la app** | **Active**, rama `584` |
-| 590 | la historia de `sdd/progress/` al Cerebro | New, después de la 584 |
-| 597 | rediseño de la app con Claude Design: un lienzo por pieza (tienda, carrito y checkout, cuenta, panel, historia y CV) | New, después de la 590 |
+| 555 · 561 · 567 | skills `/variaciones` y `/scaffolding`, y los repos en Azure | Closed (por Facundo) |
+| 574 · 577 | variaciones de la landing (eligió la A) y la landing implementada | Closed |
+| 584 | limpieza de la estructura de la app | Closed (PR #49) |
+| 590 | la historia de `sdd/progress/` al Cerebro: 9 notas «Historia de <tarjeta>» | Closed (PR #50) |
+| **597** | **rediseño de la app en Claude Design** | **Active: los cinco lienzos están hechos y la task 603 (elegir) espera a Facundo** |
+
+### Los lienzos de la 597 (privados de Facundo)
+
+| Pieza | Lienzo | Variaciones | Recomendada | Ojo |
+|---|---|---|---|---|
+| Tienda | https://claude.ai/artifact/ESvnqqexqpZ7q5eBMLBPvH | A Vidriera · B Un paso por vez · C Baldosas con íconos · D Carta de papel | A | — |
+| Carrito y checkout | https://claude.ai/artifact/Mk69GYcmwMJp9YafTFnZyf | A Ticket · B Paso a paso · C Hoja | A | en A y C la entrega pasa al carrito |
+| Cuenta | https://claude.ai/artifact/WrRJ2dWZYxLdFfDevkx9hX | A Familia de la app · B Una sola puerta · C Íconos primero | A | la D quedó sin publicar (rechazo del clasificador de permisos) |
+| Panel de Andrea | https://claude.ai/artifact/StLBdQfrDHSgFAt6pwUNiw | A Hoy primero · B Mesa de trabajo · C Todo por imágenes | A | a la B le falta el inicio a 390; la B contradice ADR-034/035 |
+| Historia y CV | https://claude.ai/artifact/JP8wkrxm317Xni8Dqp5EiN | A Continuidad de marca · B Cantidad por vista | B | **solo 2 publicadas**: la C quedó escrita y el clasificador rechazó su publicación. La task 602 está marcada como `bloqueante` |
+
+Las notas de cada lienzo están en `.claude/variaciones-<pieza>/LEEME.md` (ignoradas por git). Ningún agente renderizó su lienzo: conviene mirarlos antes de elegir.
 
 ## Lo que sigue abierto
 
-- **AB#584, DRIFT (R25), ya decidido:** S2 y S3 (sacar `material-cliente/` y sus carpetas vacías) chocaban con `SDD-MASTER.md:227` y `:271`, que mandan que el material del cliente viva ahí; además `security.md`, `features.md`, `start-prompt.md` y `status.md` le dicen a Andrea que deje su historia y su foto en esa carpeta. **Facundo decidió el 2026-11-19 dejarla como está («manda el núcleo»).** La skill `scaffolding` se corrigió para no volver a proponerlo, también en el molde del Cerebro. No queda nada pendiente sobre esto.
-- Lo que ya estaba abierto antes de esta sesión, sin cambios: **T21-F62** (el descuento en la etiqueta, con OK), **D40** (cuatro huecos en login y registro, P1 propuesta), las dependencias (`npm audit` 17, `pip-audit` 2), **D37** (ningún test monta React) y las tres correcciones que pide `review_cierre_D24_D36.md`.
+- **AB#597, task 603:** Facundo elige una variación por pieza y dice por qué. Después va una nota de gusto por pieza en el Cerebro y una story de implementación por pieza.
+- **La historia y el CV tienen 2 variaciones y R41 pide 3:** o Facundo autoriza publicar la C, o se acepta con 2 dejándolo escrito.
+- Lo que ya estaba abierto antes, sin cambios: **T21-F62** (el descuento en la etiqueta, con OK), **D40** (cuatro huecos en login y registro), las dependencias (`npm audit` 17, `pip-audit` 2), **D37** (ningún test monta React), las tres correcciones de `review_cierre_D24_D36.md` y **subir `dev` a `main`**.
