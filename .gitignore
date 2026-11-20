@@ -30,3 +30,6 @@ backend/tests/.tmp/
 # Fotos que sube Andrea desde el panel (ADR-018): van al disco, nunca al repo
 instance/uploads/
 backend/instance/uploads/
+
+# Notas y links de las variaciones de diseno (/disenar, R41): fuera de la rama, nunca se commitean
+.claude/variaciones-*
