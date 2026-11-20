@@ -1,5 +1,7 @@
 # changelog.md · Andres Bakery
 
+> **Los handbacks y reviews de las tarjetas cerradas** (`handback_*.md`, `review_*.md`, `security_review_*.md` de T4-F19b, T6-F20, T6-F20b, T18, T19, T20, T23, T24 y D29/D30) **ya no están en el repo**: viven en el Cerebro, proyecto `andres-bakery`, notas «Historia de <tarjeta>» con la etiqueta `AB#590`, y el archivo original en git (`git log --all -- sdd/progress/dev/<archivo>`). Cuando acá se cita uno de esos nombres, se busca así.
+
 Semver `MAJOR.MINOR.PATCH` (R13). No se borra nada: lo viejo queda.
 
 ---
