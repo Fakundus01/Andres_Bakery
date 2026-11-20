@@ -4,8 +4,8 @@
 
 > **El estado vive en Azure Boards** (org Animux, Feature #554 «Andres-Bakery - General»): si este archivo y Azure dicen distinto sobre qué está hecho, **gana Azure**. Acá queda la salud medida y el porqué; el porqué largo, en el Cerebro (`andres-bakery`).
 
-
 > **Los handbacks y reviews de las tarjetas cerradas** (`handback_*.md`, `review_*.md`, `security_review_*.md` de T4-F19b, T6-F20, T6-F20b, T18, T19, T20, T23, T24 y D29/D30) **ya no están en el repo**: viven en el Cerebro, proyecto `andres-bakery`, notas «Historia de <tarjeta>» con la etiqueta `AB#590`, y el archivo original en git (`git log --all -- sdd/progress/dev/<archivo>`). Cuando acá se cita uno de esos nombres, se busca así.
+
 ## 1 · Dónde estamos
 
 El repo tiene 4 meses de código y **estuvo 7 meses quieto** hasta el 2026-10-16, cuando se le aplicó el SDD por el flujo brownfield (R15). Desde entonces van ocho ciclos: T0–T3 el 16, **T10–T17 el 17**, T6/T6b el 18 y 19, y **T4-F19a + T18 el 19**.
