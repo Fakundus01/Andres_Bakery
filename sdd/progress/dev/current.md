@@ -26,7 +26,8 @@ Estados al cierre del loop. La fuente es `az boards work-item show --organizatio
 | 574 · 577 | variaciones de la landing (eligió la A) y la landing implementada | Closed |
 | 584 | limpieza de la estructura de la app | Closed (PR #49) |
 | 590 | la historia de `sdd/progress/` al Cerebro: 9 notas «Historia de <tarjeta>» | Closed (PR #50) |
-| **597** | **rediseño de la app en Claude Design** | **Active: los cinco lienzos están hechos y la task 603 (elegir) espera a Facundo** |
+| 597 | rediseño de la app en Claude Design | **Closed**: Facundo eligió tienda A, carrito A, cuenta B, panel «la A con un poco de la B» e historia B (notas de gusto en el Cerebro) |
+| **604 · 611 · 618 · 625 · 632** | **implementar el rediseño**: tienda, carrito y checkout, cuenta, panel, historia y CV | **New**, en ese orden |
 
 ### Los lienzos de la 597 (privados de Facundo)
 
@@ -42,6 +43,5 @@ Las notas de cada lienzo están en `.claude/variaciones-<pieza>/LEEME.md` (ignor
 
 ## Lo que sigue abierto
 
-- **AB#597, task 603:** Facundo elige una variación por pieza y dice por qué. Después va una nota de gusto por pieza en el Cerebro y una story de implementación por pieza.
-- **La historia y el CV tienen 2 variaciones y R41 pide 3:** o Facundo autoriza publicar la C, o se acepta con 2 dejándolo escrito.
+- **El rediseño, story por story desde la 604.** Elegir no es el OK de implementar (R41): cada una arranca con el OK de Facundo. En la del panel (625) hay que confirmar qué es «un poco de la B»; la propuesta es la barra lateral en escritorio, con la edición todavía en pop-up.
 - Lo que ya estaba abierto antes, sin cambios: **T21-F62** (el descuento en la etiqueta, con OK), **D40** (cuatro huecos en login y registro), las dependencias (`npm audit` 17, `pip-audit` 2), **D37** (ningún test monta React), las tres correcciones de `review_cierre_D24_D36.md` y **subir `dev` a `main`**.
