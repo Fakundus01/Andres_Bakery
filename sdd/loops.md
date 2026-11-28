@@ -39,7 +39,7 @@ aprobado: <fecha + quién, o vacío>
 
 ## Verificación
 - `<comando>` → qué salida cuenta como cumplido
-  (la misma para todas las vueltas; el reviewer independiente la re-ejecuta al final, R30)
+  (la misma para todas las vueltas; el reviewer independiente la re-ejecuta al final, R16)
 
 ## Reglas de corte (la primera que salte)
 - Objetivo cumplido y review `APPROVED` → `cumplido`
@@ -58,7 +58,7 @@ aprobado: <fecha + quién, o vacío>
 - Sin regla de corte medible, el archivo no pasa a `aprobado`: el trabajo vuelve al LOOP-PROMPT.
 - El objetivo y la verificación se escriben **antes** de la primera vuelta y no se tocan durante el loop. Cambiarlos para cortar en verde es mover el arco ([`orchestration.md`](orchestration.md) §5).
 - Cada vuelta deja evidencia en disco, no en el chat: si el contexto se corta, la sesión nueva sigue desde `current.md` ([`harness.md`](harness.md) §6).
-- Al cumplirse, el cierre es el de siempre: reviewer independiente (R30), `status.md` al día, changelog (R13).
+- Al cumplirse, el cierre es el de siempre: reviewer independiente (R16), `status.md` al día, changelog (R13).
 
 ---
 

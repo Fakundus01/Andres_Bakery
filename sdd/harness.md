@@ -1,6 +1,6 @@
 # harness.md · El arnés: que lo que el agente dice que hizo sea cierto
 
-**Versión:** 0.37 · 2026-10-16 · **Para agentes:** leer cuando la tarea sea cerrar algo como `done` (R30), escribir un test o un check (R29), configurar el arnés de un proyecto, o retomar trabajo después de un corte de contexto. **Para humanos:** por qué un «listo» del agente no alcanza y qué lo reemplaza.
+**Versión:** 0.39 · 2026-10-19 · **Para agentes:** leer cuando la tarea sea cerrar algo como `done` (R16), escribir un test o un check (R29), configurar el arnés de un proyecto, o retomar trabajo después de un corte de contexto. **Para humanos:** por qué un «listo» del agente no alcanza y qué lo reemplaza.
 
 > Nace de **Relay**, el sistema que se usó en producción en `chat-commerce-ai` (features H-1 a H-11). Escenarios S28–S31.
 > El SDD gobierna *qué* se construye; el arnés hace cumplir *que esté construido*.
@@ -14,10 +14,10 @@ El arnés son tres cosas que viven en el repo, no en el chat:
 | Pieza | Qué hace | Dónde |
 |---|---|---|
 | **Verificación** | Un solo punto de entrada que corre los checks por niveles y dice `[OK]`/`[WARN]`/`[FAIL]` | `harness/verify.py` + `harness.config.json` |
-| **Evidencia** | Qué cuenta como prueba de que algo anda, y quién la re-ejecuta | este archivo §4 + R30 |
+| **Evidencia** | Qué cuenta como prueba de que algo anda, y quién la re-ejecuta | este archivo §4 + R16 |
 | **Memoria en disco** | El estado del trabajo en vuelo, para que un corte de contexto no lo borre | `sdd/progress/<rama>/` |
 
-Se activa con **R29/R30** (ON por default). Funciona con un solo agente: no hace falta orquestación para tener evidencia. La orquestación con roles (R31) vive en [`orchestration.md`](orchestration.md) y se apoya en esto.
+Se activa con **R29/R16** (ON por default). Funciona con un solo agente: no hace falta orquestación para tener evidencia. La orquestación con roles (R31) vive en [`orchestration.md`](orchestration.md) y se apoya en esto.
 
 **Universal:** nada de este archivo nombra un lenguaje ni un framework. Lo propio del proyecto (con qué se testea, se lintea, se despliega) se declara en `harness.config.json` y en ningún otro lado.
 
@@ -43,7 +43,7 @@ Se activa con **R29/R30** (ON por default). Funciona con un solo agente: no hace
 
 | Clave | Obligatoria | Uso |
 |---|---|---|
-| `test` | sí | La suite que define «verde». Sin esto no hay R30. |
+| `test` | sí | La suite que define «verde». Sin esto no hay R16. |
 | `test_quick` | no | Subconjunto rápido para `--changed`. Si falta, se usa `test`. |
 | `lint` | no | Lint completo (nivel completo). |
 | `lint_file` | no | Lint de lo cambiado con el linter que trae la plantilla del proyecto (`create-vite` trae `oxlint`, no eslint): `{file}` corre una vez por archivo, `{files}` una sola vez con todos. **No pasa por un shell** (S32): ver abajo. Lo usan `--quick`, el pre-commit y el hook post-edición. |
@@ -78,6 +78,8 @@ La primera línea de la salida es el comando, el hash y la rama (`verify.py --ch
 
 Exit distinto de 0 si algo falla. Pensado para Windows (Git Bash, PowerShell, cmd), macOS y Linux; probado en Windows, y el workflow `harness.yml` del repo del SDD Universal (no del proyecto) corre la suite en los tres.
 
+**«Todo, igual que CI» solo si es cierto (S49).** Cuando CI corre un check que el nivel local no puede correr —un navegador, un secreto, una GPU, una base en la nube—, `verify.py` en verde **no dice nada de ese check**, y un rojo puede vivir ahí días mientras la verificación local sale VERDE. El arnés nombra lo que no cubre: el nivel completo avisa qué checks viven solo en CI y con qué comando se corren a mano, y cerrar una tarjeta mira el estado de CI de la **rama base**, no solo el verde local — «tests verdes» de R16 incluye los que corren allá. En el repo del SDD Universal el smoke de la interfaz vivió rojo tres días así, y el rojo era del propio check.
+
 ### Una vuelta en un comando (`ciclo.py`)
 
 Verificar es un paso; la **vuelta** son cuatro, y siempre los mismos: poner en sincronía lo derivado, verificar, armar la evidencia, commitear. Hacerlos a mano cuesta tokens y, peor, se olvidan justo cuando la vuelta salió bien y uno tiene ganas de cerrar.
@@ -91,7 +93,7 @@ python harness/ciclo.py --commit "m" --push  además pushea la rama
 
 Lo que garantiza, y es todo el punto:
 
-- **No commitea en rojo.** Un `done` con el verificador en rojo no es evidencia (R30), y el que arma el commit a mano se entera después.
+- **No commitea en rojo.** Un `done` con el verificador en rojo no es evidencia (R16), y el que arma el commit a mano se entera después.
 - **La evidencia se arma sola**, con el comando exacto, la salida literal y el hash: el bloque que pide §4, sin que nadie lo transcriba (transcribir es donde se cuelan las salidas editadas).
 - **Un fixer en rojo frena antes de verificar:** seguir dejaría lo derivado a medias y el verde no significaría nada.
 - **Nunca despliega**, ni con `--push`: `deploy` sigue siendo documental (R32). Y `--push` se niega sobre `prod_branch` salvo `--a-prod`, que es el OK humano explícito.
@@ -104,7 +106,7 @@ Lo que garantiza, y es todo el punto:
 
 ---
 
-## 4 · Qué cuenta como evidencia (R30)
+## 4 · Qué cuenta como evidencia (R16)
 
 > El agente no dice «funciona»: lo demuestra. El reviewer no confía: re-ejecuta.
 
@@ -143,6 +145,10 @@ $ python harness/verify.py --changed      # @ 3f1c9a2e
 
 **La suite no sale a la red (S47).** Inyectar un cliente HTTP falso en cada test prueba que *ese* test no sale: no que no salga ninguno. Lo que lo prueba de una es una **precarga** (`node --import`, `conftest.py` o el equivalente del runtime) que reemplaza `fetch` por uno que registra y falla, con un assert de cero llamadas reales al final. En un proyecto con IA (N4) va como opción del comando `test`. Y la precarga se prueba a sí misma: con un cliente construido sin el `fetch` de test tiene que registrar la llamada, o no está atrapando nada.
 
+**Un assert que no puede dar rojo (S48).** El rojo forzado se mide por test («cae G1»), y un test puede afirmar tres cosas de las cuales una no pueda fallar nunca. En la tarjeta `IA-3`, el assert «el gasto registrado al final no pasa el tope» era una tautología: el `usage` de la respuesta falsa se fabricaba con la misma constante con la que el código calculaba la cota, así que el gasto final *era* lo reservado, por construcción. El mutante que cotizaba con `max_tokens` y le pedía el doble al modelo sobrevivía las 61 pruebas gastando 1,24× el tope con un solo pedido. Dos consecuencias. Cuando un test afirma varias cosas, el rojo se mide **por assert**: para cada afirmación tiene que haber un mutante plausible que la haga caer sola, o esa afirmación es decorativa. Y **el dato con el que el código decide no lo fabrica el test con las constantes del código**: un `usage`, un precio, un reloj, un hash se derivan de la entrada real (el `max_tokens` que el pedido pidió, los bytes que mandó), porque si no, el test mide su propia aritmética.
+
+**Un assert que mide un correlato, no la propiedad (S49).** El assert cómodo de escribir suele ser un **proxy** de lo que importa: «ningún archivo del ZIP está vacío» por «ningún archivo volvió vacío del servidor». El proxy anda mientras la realidad no cambie; cuando cambia de forma legítima —el paquete sumó siete `.gitkeep`, vacíos por definición— el proxy acusa al producto de un bug que no tiene. Lo que lo atrapa: el assert nombra **la propiedad** (lo que vino del servidor tiene contenido; los marcadores declarados están vacíos, y uno con texto adentro también es rojo), y cuando **dos chequeos del mismo repo se contradicen** —ahí el test del paquete *esperaba* esas entradas— uno de los dos está mal, y eso ya es un hallazgo. Un rojo falso no es ruido: tapa a los verdaderos todo el tiempo que dura, y enseña a ignorar el tablero. Y el mensaje de falla lleva **el dato que delata al culpable**: «hay archivos vacíos» obligó a parchear el chequeo para saber cuáles eran.
+
 **Variantes de dominio:** DATA → el «test» es una validación de datos (esquema, rangos, nulos) y el rojo forzado es un dataset roto a propósito. GAME → `playtest.md` documenta el caso y su resultado; el rojo forzado es el estado de juego que el check debe rechazar.
 
 ### Checks de drift fuente ↔ realidad
@@ -153,6 +159,7 @@ Los checks comunes comparan el código consigo mismo. Hacen falta además checks
 |---|---|
 | Esquema de las migraciones ≠ modelos | Comparar metadata (ej. `compare_metadata` en Alembic, `prisma migrate diff`) |
 | CI que nunca corrió (workflow en una rama que no es la por defecto) | `verify.py` avisa si `e2e` está declarado y no hay corrida verde registrada |
+| Check que solo corre en CI (navegador, secretos, GPU) | El nivel completo nombra lo que no cubre y su comando a mano (§3) |
 | Rutas citadas en los MD que no existen | Check de rutas (§7) |
 | Lógica de negocio vs datos de producción | `prod_readonly_query` antes del deploy (R32) |
 
@@ -197,7 +204,7 @@ El reviewer recorre cada casilla y marca `[x]` o `[ ]` con el motivo. Una casill
 
 - **C1 · El arnés está sano:** `verify.py --quick` en 0; las rutas nuevas existen.
 - **C2 · Cumple la tarjeta:** cada criterio con evidencia; solo se tocó la zona de archivos (o la excepción está justificada); no se mezclaron otras features.
-- **C3 · Respeta diseño y convenciones:** `sdd/design.md`, `sdd/contracts`, R05/R06.
+- **C3 · Respeta diseño y convenciones:** `sdd/design.md`, `sdd/contracts`, R05.
 - **C4 · La verificación es real:** el reviewer re-ejecutó `verify.py` (no lo copió); hay tests nuevos que cubren el cambio (camino feliz + un error); nada skipeado ni debilitado.
 - **C5 · Cierra limpio:** handback completo y commiteado; `current.md` al día; sin archivos throwaway, prints de debug ni secretos (R17); variables de entorno nuevas documentadas.
 
@@ -238,7 +245,7 @@ El scaffold trae los tres: `harness/hooks/` (Claude), `harness/git-hooks/pre-com
 | Regla | Default | NOVATO (R23) | Si se apaga |
 |---|---|---|---|
 | R29 TDD-ROJO-PRIMERO | ON | ON — el agente escribe y corre los tests; el humano no puede revisar el código | Los tests pueden venir después del código; el rojo forzado de checks nuevos **sigue** siendo obligatorio |
-| R30 LOOP-CERRADO | ON (fija) | ON | — |
+| R16 DONE (incluye el loop cerrado) | ON (fija) | ON | — |
 | R31 ORQUESTACIÓN-CON-ROLES | AUTO | OFF — demasiadas piezas para supervisar | Un solo agente + reviewer en sesión nueva |
 | R32 PRODUCCIÓN-CON-OK | ON (fija) | ON | — |
 
@@ -250,6 +257,8 @@ Modo LITE: el arnés se reduce a `harness.config.json` + `verify.py` + evidencia
 
 | Versión | Fecha | Cambio |
 |---|---|---|
+| 0.39 | 2026-10-19 | §3 suma que el nivel local nombra lo que **no** cubre cuando CI corre checks que él no puede correr, y §5 que un assert afirma la propiedad y no un correlato de ella: el proxy acusa al producto cuando la realidad cambia de forma legítima. De la tarjeta `L-8` ([`scenarios.md`](scenarios.md) S49): el smoke vivió rojo tres días con la verificación local en VERDE. Sin regla Rxx nueva. |
+| 0.38 | 2026-10-19 | §5 suma el rojo medido **por assert** cuando un test afirma varias cosas, y que el dato con el que el código decide no se fabrica con las constantes del código. De la vuelta 2 de la review de `IA-3` ([`scenarios.md`](scenarios.md) S48): el assert del tope de gasto no podía fallar y un mutante gastaba 1,24× el tope en verde. Sin regla Rxx nueva. |
 | 0.37 | 2026-10-16 | §2 suma la clave `sync` (los comandos que arreglan lo derivado) y §3 suma `ciclo.py`: la vuelta completa en un comando —sync, verify, evidencia armada, commit— que no commitea en rojo y no despliega nunca. Nace de hacer el ritual siete veces a mano en una sesión. |
 | 0.36 | 2026-10-16 | §5 suma dos pasos al paso de mutantes, de la review de la tarjeta `IA-3` ([`scenarios.md`](scenarios.md) S46 y S47): al menos un mutante en el punto de uso que nombra el criterio, no solo en la primitiva; y una precarga que bloquea `fetch` para probar de una que la suite no llama a la API real. Sin regla Rxx nueva. |
 | 0.35 | 2026-10-06 | §2: clave `master` para un núcleo fuera de `sdd/` (DRIFT de la tarjeta L-6, opción A elegida por el owner: el paquete no podía usar su propio arnés sin una copia del master). §7: el arnés revisa `depende_de` de las tarjetas (existe, sin ciclos, sin despacho fuera de orden), por [`orchestration.md`](orchestration.md) §10 (tarjeta L-2). |
